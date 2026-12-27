@@ -1,0 +1,293 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Solplanet Pro Cloud",
+        "description": "Introdu cele 4 valori din contul Solplanet Pro Cloud: AppKey și AppSecret (Account > Safety settings > API authorization code), token-ul de utilizator primit de la Solplanet și cheia API a centralei (Power plant information > Basic information).",
+        "data": {
+          "app_key": "AppKey",
+          "app_secret": "AppSecret",
+          "token": "Token utilizator",
+          "plant_api_key": "Cheia API a centralei",
+          "plant_name": "Numele centralei",
+          "scan_interval": "Interval de interogare (secunde)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Reautentificare Solplanet Pro Cloud",
+        "description": "Introdu din nou datele de acces Solplanet.",
+        "data": {
+          "app_key": "AppKey",
+          "app_secret": "AppSecret",
+          "token": "Token utilizator",
+          "plant_api_key": "Cheia API a centralei"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Această centrală este deja configurată."
+    },
+    "error": {
+      "invalid_auth": "Autentificare eșuată. Verifică AppKey, AppSecret, token-ul și cheia API a centralei.",
+      "cannot_connect": "Nu mă pot conecta la API-ul Solplanet Pro Cloud.",
+      "unknown": "Eroare neașteptată."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opțiuni Solplanet Pro Cloud",
+        "data": {
+          "scan_interval": "Interval de interogare (secunde)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "battery_soc": {
+        "name": "Nivel de încărcare baterie"
+      },
+      "battery_soh": {
+        "name": "Stare de sănătate baterie"
+      },
+      "voltage": {
+        "name": "Tensiune baterie"
+      },
+      "current": {
+        "name": "Curent baterie"
+      },
+      "power": {
+        "name": "Putere"
+      },
+      "temperature": {
+        "name": "Temperatură baterie"
+      },
+      "charge_today": {
+        "name": "Încărcare baterie azi"
+      },
+      "discharge_today": {
+        "name": "Descărcare baterie azi"
+      },
+      "grid_charge_today": {
+        "name": "Încărcare baterie din rețea azi"
+      },
+      "grid_charge_total": {
+        "name": "Încărcare baterie din rețea totală"
+      },
+      "max_charge_current": {
+        "name": "Curent maxim de încărcare baterie"
+      },
+      "max_discharge_current": {
+        "name": "Curent maxim de descărcare baterie"
+      },
+      "battery_rated_capacity": {
+        "name": "Capacitate nominală baterie"
+      },
+      "battery_cycle_count": {
+        "name": "Număr cicluri baterie"
+      },
+      "battery_status": {
+        "name": "Stare baterie"
+      },
+      "energy_today": {
+        "name": "Energie azi"
+      },
+      "energy_month": {
+        "name": "Energie luna aceasta"
+      },
+      "energy_year": {
+        "name": "Energie anul acesta"
+      },
+      "energy_total": {
+        "name": "Energie totală"
+      },
+      "co2_avoided": {
+        "name": "CO2 evitat"
+      },
+      "income_total": {
+        "name": "Venit total"
+      },
+      "status": {
+        "name": "Stare centrală"
+      },
+      "logger_state": {
+        "name": "Stare Ai-Hub"
+      },
+      "last_update": {
+        "name": "Ultima actualizare"
+      },
+      "ac_power": {
+        "name": "Putere AC"
+      },
+      "reactive_power": {
+        "name": "Putere reactivă"
+      },
+      "apparent_power": {
+        "name": "Putere aparentă"
+      },
+      "power_factor": {
+        "name": "Factor de putere"
+      },
+      "grid_connection_hours": {
+        "name": "Ore de conectare la rețea"
+      },
+      "pv_power": {
+        "name": "Putere PV"
+      },
+      "pv_energy_today": {
+        "name": "Energie PV azi"
+      },
+      "pv_energy_total": {
+        "name": "Energie PV totală"
+      },
+      "frequency": {
+        "name": "Frecvență rețea"
+      },
+      "bus_voltage": {
+        "name": "Tensiune bus"
+      },
+      "temperature_heatsink": {
+        "name": "Temperatură radiator"
+      },
+      "temperature_boost": {
+        "name": "Temperatură boost"
+      },
+      "temperature_phase_u": {
+        "name": "Temperatură fază U"
+      },
+      "temperature_phase_v": {
+        "name": "Temperatură fază V"
+      },
+      "temperature_phase_w": {
+        "name": "Temperatură fază W"
+      },
+      "load_voltage": {
+        "name": "Tensiune sarcină backup"
+      },
+      "load_current": {
+        "name": "Curent sarcină backup"
+      },
+      "load_power": {
+        "name": "Putere sarcină backup"
+      },
+      "load_energy_today": {
+        "name": "Energie sarcină backup azi"
+      },
+      "load_energy_total": {
+        "name": "Energie sarcină backup totală"
+      },
+      "state": {
+        "name": "Stare invertor"
+      },
+      "error_code": {
+        "name": "Cod eroare"
+      },
+      "warning_code": {
+        "name": "Cod avertizare"
+      },
+      "last_communication": {
+        "name": "Ultima comunicare"
+      },
+      "timestamp": {
+        "name": "Marcaj temporal date"
+      },
+      "mppt1_voltage": {
+        "name": "Tensiune MPPT 1"
+      },
+      "mppt1_current": {
+        "name": "Curent MPPT 1"
+      },
+      "mppt2_voltage": {
+        "name": "Tensiune MPPT 2"
+      },
+      "mppt2_current": {
+        "name": "Curent MPPT 2"
+      },
+      "mppt3_voltage": {
+        "name": "Tensiune MPPT 3"
+      },
+      "mppt3_current": {
+        "name": "Curent MPPT 3"
+      },
+      "mppt4_voltage": {
+        "name": "Tensiune MPPT 4"
+      },
+      "mppt4_current": {
+        "name": "Curent MPPT 4"
+      },
+      "string1_current": {
+        "name": "Curent string 1"
+      },
+      "string2_current": {
+        "name": "Curent string 2"
+      },
+      "string3_current": {
+        "name": "Curent string 3"
+      },
+      "string4_current": {
+        "name": "Curent string 4"
+      },
+      "string5_current": {
+        "name": "Curent string 5"
+      },
+      "string6_current": {
+        "name": "Curent string 6"
+      },
+      "string7_current": {
+        "name": "Curent string 7"
+      },
+      "string8_current": {
+        "name": "Curent string 8"
+      },
+      "ac_voltage_l1": {
+        "name": "Tensiune AC L1"
+      },
+      "ac_current_l1": {
+        "name": "Curent AC L1"
+      },
+      "ac_voltage_l2": {
+        "name": "Tensiune AC L2"
+      },
+      "ac_current_l2": {
+        "name": "Curent AC L2"
+      },
+      "ac_voltage_l3": {
+        "name": "Tensiune AC L3"
+      },
+      "ac_current_l3": {
+        "name": "Curent AC L3"
+      },
+      "battery_voltage": {
+        "name": "Tensiune baterie"
+      },
+      "battery_current": {
+        "name": "Curent baterie"
+      },
+      "battery_power": {
+        "name": "Putere baterie"
+      },
+      "battery_temperature": {
+        "name": "Temperatură baterie"
+      },
+      "battery_charge_today": {
+        "name": "Încărcare baterie azi"
+      },
+      "battery_discharge_today": {
+        "name": "Descărcare baterie azi"
+      },
+      "battery_grid_charge_today": {
+        "name": "Încărcare baterie din rețea azi"
+      },
+      "battery_grid_charge_total": {
+        "name": "Încărcare baterie din rețea totală"
+      },
+      "battery_max_charge_current": {
+        "name": "Curent maxim de încărcare baterie"
+      },
+      "battery_max_discharge_current": {
+        "name": "Curent maxim de descărcare baterie"
+      }
+    }
+  }
+}
