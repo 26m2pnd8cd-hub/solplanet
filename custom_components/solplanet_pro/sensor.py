@@ -29,7 +29,13 @@ from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import CONF_PLANT_NAME, DEFAULT_PLANT_NAME, DOMAIN, MANUFACTURER
+from .const import (
+    CONF_PLANT_NAME,
+    DEFAULT_PLANT_NAME,
+    DOMAIN,
+    MANUFACTURER,
+    METER_MANUFACTURER,
+)
 from .coordinator import SolplanetProCoordinator
 
 M = SensorStateClass.MEASUREMENT
@@ -260,6 +266,48 @@ BATTERY_SENSORS: tuple[SolplanetSensorDescription, ...] = (
 
 # Battery sensors reuse generic keys (power, voltage, ...); give them their own
 # translation keys so they don't collide with plant/inverter names.
+METER_SENSORS: tuple[SolplanetSensorDescription, ...] = (
+    SolplanetSensorDescription(
+        key="grid_power", translation_key="meter_grid_power", name="Grid power",
+        device_class=SensorDeviceClass.POWER,
+        native_unit_of_measurement=UnitOfPower.WATT,
+        state_class=M, value_fn=_v("grid_power"),
+    ),
+    SolplanetSensorDescription(
+        key="grid_import_today", translation_key="meter_grid_import_today",
+        name="Grid import today",
+        device_class=SensorDeviceClass.ENERGY,
+        native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
+        state_class=TI, value_fn=_v("grid_import_today"),
+    ),
+    SolplanetSensorDescription(
+        key="grid_export_today", translation_key="meter_grid_export_today",
+        name="Grid export today",
+        device_class=SensorDeviceClass.ENERGY,
+        native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
+        state_class=TI, value_fn=_v("grid_export_today"),
+    ),
+    SolplanetSensorDescription(
+        key="grid_import_total", translation_key="meter_grid_import_total",
+        name="Grid import total",
+        device_class=SensorDeviceClass.ENERGY,
+        native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
+        state_class=TI, value_fn=_v("grid_import_total"),
+    ),
+    SolplanetSensorDescription(
+        key="grid_export_total", translation_key="meter_grid_export_total",
+        name="Grid export total",
+        device_class=SensorDeviceClass.ENERGY,
+        native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
+        state_class=TI, value_fn=_v("grid_export_total"),
+    ),
+    SolplanetSensorDescription(
+        key="status", translation_key="meter_status", name="Meter status",
+        entity_category=EntityCategory.DIAGNOSTIC, value_fn=_v("status"),
+    ),
+)
+
+
 BATTERY_SENSORS = tuple(
     d if (d.translation_key or "").startswith("battery_")
     else replace(d, translation_key=f"battery_{d.key}")
@@ -306,6 +354,15 @@ async def async_setup_entry(
                             coordinator, desc, plant_id, plant_name, sn, bsn
                         )
                     )
+        for meter in data.get("meters") or []:
+            msno = meter.get("serial")
+            if not msno or f"meter:{msno}" in known:
+                continue
+            known.add(f"meter:{msno}")
+            for desc in METER_SENSORS:
+                new.append(
+                    SolplanetMeterSensor(coordinator, desc, plant_id, msno, meter)
+                )
         if new:
             async_add_entities(new)
 
@@ -395,6 +452,34 @@ class SolplanetBatterySensor(_Base):
         for bat in inv.get("batteries") or []:
             if bat.get("serial") == self._bsn:
                 return bat
+        return None
+
+    @property
+    def available(self) -> bool:
+        return super().available and self._source() is not None
+
+
+class SolplanetMeterSensor(_Base):
+    """Smart meter read from the ProCloud portal (optional, v1.1.0)."""
+
+    def __init__(self, coordinator, description, plant_id: str, msno: str, meter: dict[str, Any]) -> None:
+        super().__init__(coordinator, description)
+        self._msno = msno
+        self._attr_unique_id = f"meter_{msno}_{description.key}"
+        model = meter.get("model") or "Smart meter"
+        self._attr_device_info = DeviceInfo(
+            identifiers={(DOMAIN, f"meter_{msno}")},
+            name=f"Solplanet Meter {model} ({msno})",
+            manufacturer=METER_MANUFACTURER,
+            model=model,
+            serial_number=msno,
+            via_device=(DOMAIN, f"{plant_id}_plant"),
+        )
+
+    def _source(self) -> dict[str, Any] | None:
+        for meter in (self.coordinator.data or {}).get("meters") or []:
+            if meter.get("serial") == self._msno:
+                return meter
         return None
 
     @property

@@ -3,14 +3,17 @@
     "step": {
       "user": {
         "title": "Solplanet Pro Cloud",
-        "description": "Introdu cele 4 valori din contul Solplanet Pro Cloud: AppKey și AppSecret (Account > Safety settings > API authorization code), token-ul de utilizator primit de la Solplanet și cheia API a centralei (Power plant information > Basic information).",
+        "description": "Introdu cele 4 valori din contul Solplanet Pro Cloud: AppKey și AppSecret (Account > Safety settings > API authorization code), token-ul de utilizator primit de la Solplanet și cheia API a centralei (Power plant information > Basic information). Opțional, pentru contorul inteligent (Grid), poți completa emailul și parola portalului ProCloud și ID-ul centralei ProCloud.",
         "data": {
           "app_key": "AppKey",
           "app_secret": "AppSecret",
           "token": "Token utilizator",
           "plant_api_key": "Cheia API a centralei",
           "plant_name": "Numele centralei",
-          "scan_interval": "Interval de interogare (secunde)"
+          "scan_interval": "Interval de interogare (secunde)",
+          "procloud_email": "Email portal ProCloud (opțional, pentru contorul inteligent)",
+          "procloud_password": "Parolă portal ProCloud (opțional)",
+          "procloud_plant_id": "ID centrală ProCloud (opțional, ex. 5258453)"
         }
       },
       "reauth_confirm": {
@@ -30,7 +33,11 @@
     "error": {
       "invalid_auth": "Autentificare eșuată. Verifică AppKey, AppSecret, token-ul și cheia API a centralei.",
       "cannot_connect": "Nu mă pot conecta la API-ul Solplanet Pro Cloud.",
-      "unknown": "Eroare neașteptată."
+      "unknown": "Eroare neașteptată.",
+      "procloud_incomplete": "Pentru contorul inteligent, completează toate cele trei câmpuri ProCloud (email, parolă și ID centrală) sau lasă-le pe toate goale.",
+      "procloud_invalid_auth": "Autentificarea în portalul ProCloud a eșuat. Verifică emailul și parola portalului.",
+      "procloud_no_meters": "Autentificarea în portalul ProCloud a reușit, dar nu s-a găsit niciun contor inteligent pentru acest ID de centrală.",
+      "procloud_cannot_connect": "Nu mă pot conecta la portalul ProCloud."
     }
   },
   "options": {
@@ -38,9 +45,19 @@
       "init": {
         "title": "Opțiuni Solplanet Pro Cloud",
         "data": {
-          "scan_interval": "Interval de interogare (secunde)"
-        }
+          "scan_interval": "Interval de interogare (secunde)",
+          "procloud_email": "Email portal ProCloud (opțional, pentru contorul inteligent)",
+          "procloud_password": "Parolă portal ProCloud (opțional)",
+          "procloud_plant_id": "ID centrală ProCloud (opțional, ex. 5258453)"
+        },
+        "description": "Pentru a adăuga contorul inteligent (CHINT DTSU666) pentru Grid în Energy Dashboard, completează emailul și parola contului ProCloud și ID-ul centralei (ex. 5258453). Lasă parola goală pentru a o păstra pe cea salvată. Golește emailul și ID-ul centralei pentru a elimina contorul."
       }
+    },
+    "error": {
+      "procloud_incomplete": "Pentru contorul inteligent, completează toate cele trei câmpuri ProCloud (email, parolă și ID centrală) sau lasă-le pe toate goale.",
+      "procloud_invalid_auth": "Autentificarea în portalul ProCloud a eșuat. Verifică emailul și parola portalului.",
+      "procloud_no_meters": "Autentificarea în portalul ProCloud a reușit, dar nu s-a găsit niciun contor inteligent pentru acest ID de centrală.",
+      "procloud_cannot_connect": "Nu mă pot conecta la portalul ProCloud."
     }
   },
   "entity": {
@@ -287,6 +304,24 @@
       },
       "battery_max_discharge_current": {
         "name": "Curent maxim de descărcare baterie"
+      },
+      "meter_grid_power": {
+        "name": "Putere rețea"
+      },
+      "meter_grid_import_today": {
+        "name": "Import din rețea azi"
+      },
+      "meter_grid_export_today": {
+        "name": "Export în rețea azi"
+      },
+      "meter_grid_import_total": {
+        "name": "Import din rețea total"
+      },
+      "meter_grid_export_total": {
+        "name": "Export în rețea total"
+      },
+      "meter_status": {
+        "name": "Stare contor"
       }
     }
   }

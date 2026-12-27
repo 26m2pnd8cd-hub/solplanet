@@ -3,14 +3,17 @@
     "step": {
       "user": {
         "title": "Solplanet Pro Cloud",
-        "description": "Enter the 4 values from your Solplanet Pro Cloud account: AppKey and AppSecret (Account > Safety settings > API authorization code), the user token received from Solplanet, and the plant API key (Power plant information > Basic information).",
+        "description": "Enter the 4 values from your Solplanet Pro Cloud account: AppKey and AppSecret (Account > Safety settings > API authorization code), the user token received from Solplanet, and the plant API key (Power plant information > Basic information). Optionally, to read the smart meter (Grid), also enter your ProCloud portal email and password and the ProCloud Plant ID.",
         "data": {
           "app_key": "AppKey",
           "app_secret": "AppSecret",
           "token": "User token",
           "plant_api_key": "Plant API key",
           "plant_name": "Plant name",
-          "scan_interval": "Scan interval (seconds)"
+          "scan_interval": "Scan interval (seconds)",
+          "procloud_email": "ProCloud portal email (optional, for smart meter)",
+          "procloud_password": "ProCloud portal password (optional)",
+          "procloud_plant_id": "ProCloud Plant ID (optional, e.g. 5258453)"
         }
       },
       "reauth_confirm": {
@@ -30,7 +33,11 @@
     "error": {
       "invalid_auth": "Authentication failed. Check AppKey, AppSecret, the user token and the plant API key.",
       "cannot_connect": "Cannot connect to the Solplanet Pro Cloud API.",
-      "unknown": "Unexpected error."
+      "unknown": "Unexpected error.",
+      "procloud_incomplete": "To use the smart meter, fill in all three ProCloud portal fields (email, password and Plant ID), or leave all three empty.",
+      "procloud_invalid_auth": "ProCloud portal login failed. Check the portal email and password.",
+      "procloud_no_meters": "ProCloud portal login succeeded, but no smart meter was found for this Plant ID.",
+      "procloud_cannot_connect": "Cannot connect to the ProCloud portal."
     }
   },
   "options": {
@@ -38,9 +45,19 @@
       "init": {
         "title": "Solplanet Pro Cloud options",
         "data": {
-          "scan_interval": "Scan interval (seconds)"
-        }
+          "scan_interval": "Scan interval (seconds)",
+          "procloud_email": "ProCloud portal email (optional, for smart meter)",
+          "procloud_password": "ProCloud portal password (optional)",
+          "procloud_plant_id": "ProCloud Plant ID (optional, e.g. 5258453)"
+        },
+        "description": "To add the smart meter (CHINT DTSU666) for Grid in the Energy Dashboard, enter your ProCloud portal email and password and the ProCloud Plant ID (e.g. 5258453). Leave the password empty to keep the saved one. Clear the email and Plant ID to remove the meter."
       }
+    },
+    "error": {
+      "procloud_incomplete": "To use the smart meter, fill in all three ProCloud portal fields (email, password and Plant ID), or leave all three empty.",
+      "procloud_invalid_auth": "ProCloud portal login failed. Check the portal email and password.",
+      "procloud_no_meters": "ProCloud portal login succeeded, but no smart meter was found for this Plant ID.",
+      "procloud_cannot_connect": "Cannot connect to the ProCloud portal."
     }
   },
   "entity": {
@@ -287,6 +304,24 @@
       },
       "battery_max_discharge_current": {
         "name": "Battery max discharge current"
+      },
+      "meter_grid_power": {
+        "name": "Grid power"
+      },
+      "meter_grid_import_today": {
+        "name": "Grid import today"
+      },
+      "meter_grid_export_today": {
+        "name": "Grid export today"
+      },
+      "meter_grid_import_total": {
+        "name": "Grid import total"
+      },
+      "meter_grid_export_total": {
+        "name": "Grid export total"
+      },
+      "meter_status": {
+        "name": "Meter status"
       }
     }
   }

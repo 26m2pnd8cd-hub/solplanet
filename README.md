@@ -43,6 +43,29 @@ Probleme: [https://github.com/26m2pnd8cd-hub/solplanet/issues](https://github.co
 
 Intervalul de interogare se poate schimba ulterior din **Configure** pe cardul integrării.
 
+### Contor inteligent (Smart Meter) prin portalul ProCloud — nou în v1.1.0
+
+API-ul oficial Business nu trimite datele contorului legat de Ai-Hub (ex. **CHINT DTSU666**).
+Versiunea 1.1.0 poate citi opțional contorul din portalul web **pro-cloud.solplanet.net**
+(endpoint-ul `meterListV2` folosit de interfața portalului), cu emailul și parola contului ProCloud.
+
+**Dacă ai deja integrarea configurată:**
+
+1. Actualizează la v1.1.0 (HACS → Solplanet Pro Cloud → Update) și repornește Home Assistant.
+2. **Setări → Dispozitive și servicii → Solplanet Pro Cloud → Configure**.
+3. Completează **ProCloud portal email**, **ProCloud portal password** și **ProCloud Plant ID** (ex. `5258453`), apoi **Submit**.
+   Integrarea verifică login-ul și lista de contoare; dacă login-ul eșuează sau nu există contor, apare un mesaj de eroare clar.
+4. După salvare integrarea se reîncarcă și apare dispozitivul **Solplanet Meter CHINT DTSU666 (<serie>)** cu senzorii:
+   - **Grid power** (W) — puterea instantanee pe branșament
+   - **Grid import today** / **Grid import total** (kWh) — energia cumpărată din rețea
+   - **Grid export today** / **Grid export total** (kWh) — energia vândută în rețea
+   - **Meter status** (diagnostic: Offline / Normal / Warning / Fault / Inactive)
+5. În **Energy Dashboard → Rețea electrică (Grid)**: alege *Grid import total* pentru energia consumată din rețea și *Grid export total* pentru energia livrată în rețea.
+
+La o instalare nouă, aceleași trei câmpuri opționale apar și în formularul de adăugare. Dacă le lași goale, integrarea funcționează exact ca v1.0.0.
+Dacă portalul nu răspunde temporar, senzorii invertorului, bateriei și centralei continuă să se actualizeze, iar contorul păstrează ultima valoare citită.
+Semnul puterii este cel raportat de portal.
+
 ### Dispozitive și senzori
 
 - **Centrala** (Ai-Hub): putere (W), energie azi / luna aceasta / anul acesta / total (kWh), CO2 evitat, venit total, stare centrală, stare Ai-Hub, ultima actualizare.
@@ -91,6 +114,29 @@ Issue tracker: [https://github.com/26m2pnd8cd-hub/solplanet/issues](https://gith
 
 The polling interval can be changed later via **Configure** on the integration card.
 
+### Smart meter via the ProCloud portal — new in v1.1.0
+
+The official Business API does not return the smart meter connected to the Ai-Hub (e.g. **CHINT DTSU666**).
+Version 1.1.0 can optionally read the meter from the **pro-cloud.solplanet.net** web portal
+(the `meterListV2` endpoint used by the portal UI), using your ProCloud account email and password.
+
+**If the integration is already configured:**
+
+1. Update to v1.1.0 (HACS → Solplanet Pro Cloud → Update) and restart Home Assistant.
+2. **Settings → Devices & services → Solplanet Pro Cloud → Configure**.
+3. Enter **ProCloud portal email**, **ProCloud portal password** and **ProCloud Plant ID** (e.g. `5258453`), then **Submit**.
+   The integration checks the login and the meter list; a clear error is shown if the login fails or no meter is found.
+4. After saving, the integration reloads and a **Solplanet Meter CHINT DTSU666 (<serial>)** device appears with:
+   - **Grid power** (W) — instantaneous grid power
+   - **Grid import today** / **Grid import total** (kWh) — energy bought from the grid
+   - **Grid export today** / **Grid export total** (kWh) — energy sold to the grid
+   - **Meter status** (diagnostic: Offline / Normal / Warning / Fault / Inactive)
+5. In the **Energy Dashboard → Electricity grid**, select *Grid import total* for energy consumed from the grid and *Grid export total* for energy returned to the grid.
+
+On a new setup the same three optional fields are shown in the add dialog. If left empty, the integration behaves exactly like v1.0.0.
+If the portal is temporarily unavailable, the inverter, battery and plant sensors keep updating and the meter keeps its last reading.
+The power sign is the one reported by the portal.
+
 ### Devices and sensors
 
 - **Plant** (Ai-Hub): power (W), energy today / this month / this year / total (kWh), CO2 avoided, total income, plant status, Ai-Hub state, last update.
@@ -112,6 +158,6 @@ hacs.json
 README.md
 custom_components/solplanet_pro/
   __init__.py  api.py  config_flow.py  const.py  coordinator.py
-  manifest.json  parser.py  sensor.py  strings.json
+  manifest.json  parser.py  procloud.py  sensor.py  strings.json
   translations/en.json  translations/ro.json
 ```

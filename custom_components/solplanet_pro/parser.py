@@ -287,3 +287,106 @@ def build_dataset(
         parsed = parse_inverter(raw)
         inverters.setdefault(sn, {}).update(parsed)
     return {"plant": plant, "inverters": inverters}
+
+
+# ---------------------------------------------------------------------------
+# ProCloud portal smart meter (meterListV2), added in v1.1.0
+# ---------------------------------------------------------------------------
+
+METER_STATUS = {0: "Offline", 1: "Normal", 2: "Warning", 3: "Fault", 9: "Inactive"}
+
+
+def _portal_number(value: Any) -> float | None:
+    """Portal values: numbers or strings; None / '' / '--' / non-numeric -> None."""
+    if value is None or isinstance(value, bool):
+        return None
+    if isinstance(value, str):
+        value = value.strip().replace(",", "")
+        if not value or value.strip("-") == "":
+            return None
+    try:
+        num = float(value)
+    except (TypeError, ValueError):
+        return None
+    if num != num or num in (float("inf"), float("-inf")):
+        return None
+    return num
+
+
+def convert_power_to_w(value: Any, unit: Any) -> float | None:
+    """Normalise a portal power value to W (W / kW / MW)."""
+    num = _portal_number(value)
+    if num is None:
+        return None
+    factor = _POWER_TO_W.get(str(unit or "W").strip().lower(), 1.0)
+    result = round(num * factor, 3)
+    return 0.0 if result == 0 else result
+
+
+def convert_energy_to_kwh(value: Any, unit: Any) -> float | None:
+    """Normalise a portal energy value to kWh (Wh / kWh / MWh / GWh)."""
+    num = _portal_number(value)
+    if num is None:
+        return None
+    factor = _ENERGY_TO_KWH.get(str(unit or "kWh").strip().lower(), 1.0)
+    result = round(num * factor, 3)
+    return 0.0 if result == 0 else result
+
+
+def _clean_str(value: Any) -> str | None:
+    if value is None:
+        return None
+    text = str(value).strip()
+    return text or None
+
+
+def parse_meter(raw: dict[str, Any], collector_sn: str | None = None) -> dict[str, Any] | None:
+    """Parse one meter dict from meterListV2."""
+    msno = _clean_str(raw.get("msno"))
+    if not msno:
+        return None
+    status = _portal_number(raw.get("status"))
+    status_int = int(status) if status is not None else None
+    return {
+        "serial": msno,
+        "collector_serial": _clean_str(raw.get("psno")) or collector_sn,
+        "model": _clean_str(raw.get("model")) or "Smart meter",
+        "status": METER_STATUS.get(status_int, str(status_int) if status_int is not None else None),
+        "status_code": status_int,
+        "sub_type": _portal_number(raw.get("subType")),
+        "meter_type": _portal_number(raw.get("meterType")),
+        "grid_power": convert_power_to_w(raw.get("power"), raw.get("power_u")),
+        "grid_import_today": convert_energy_to_kwh(raw.get("i_today"), raw.get("i_today_u")),
+        "grid_export_today": convert_energy_to_kwh(raw.get("o_today"), raw.get("o_today_u")),
+        "grid_import_total": convert_energy_to_kwh(raw.get("i_total"), raw.get("i_total_u")),
+        "grid_export_total": convert_energy_to_kwh(raw.get("o_total"), raw.get("o_total_u")),
+    }
+
+
+def parse_meter_list(payload: dict[str, Any] | None) -> list[dict[str, Any]]:
+    """Extract and parse all meters from a meterListV2 response."""
+    payload = payload or {}
+    result = payload.get("result")
+    if isinstance(result, dict):
+        records = result.get("records")
+    elif isinstance(result, list):
+        records = result
+    else:
+        records = None
+    meters: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for record in records or []:
+        if not isinstance(record, dict):
+            continue
+        collector = _clean_str(record.get("psno"))
+        meter_list = record.get("meterList")
+        if meter_list is None and record.get("msno"):
+            meter_list = [record]  # tolerate a flat record
+        for raw in meter_list or []:
+            if not isinstance(raw, dict):
+                continue
+            meter = parse_meter(raw, collector)
+            if meter and meter["serial"] not in seen:
+                seen.add(meter["serial"])
+                meters.append(meter)
+    return meters
