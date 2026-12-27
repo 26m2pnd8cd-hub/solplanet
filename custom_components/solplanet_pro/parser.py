@@ -211,6 +211,36 @@ BATTERY_FIELDS: dict[str, tuple[int, float]] = {
 }
 
 
+def signed_battery_flow(value: float | None, status: str | None) -> float | None:
+    """Sign battery power/current for the Home Assistant Energy Dashboard.
+
+    The Pro Cloud ``batArr`` power and current fields arrive as unsigned
+    magnitudes even while the battery is discharging. Home Assistant's
+    Energy Dashboard *Standard* convention is house-centric:
+
+    - positive W / A = discharging (energy leaving the battery)
+    - negative W / A = charging (energy entering the battery)
+
+    Status is the reliable direction: ``charging`` -> ``-abs(value)``,
+    ``discharging`` -> ``+abs(value)``, ``idle`` -> ``0``. Already-signed
+    API values are normalised the same way so a firmware that does send a
+    sign cannot invert the dashboard. Unknown / fault / missing status
+    leaves the scaled API value unchanged.
+    """
+    if value is None:
+        return None
+    if status == "idle":
+        return 0.0
+    magnitude = abs(value)
+    if magnitude == 0:
+        return 0.0
+    if status == "charging":
+        return -magnitude
+    if status == "discharging":
+        return magnitude
+    return value
+
+
 def parse_battery(info: dict[str, Any]) -> dict[str, Any]:
     """Parse one batteryInfos entry."""
     arr = info.get("batArr") or []
@@ -226,6 +256,8 @@ def parse_battery(info: dict[str, Any]) -> dict[str, Any]:
     out["status"] = BATTERY_STATUS.get(int(code)) if code is not None else None
     if out["status"] is None and code is not None:
         out["status"] = f"unknown_{int(code)}"
+    out["power"] = signed_battery_flow(out.get("power"), out.get("status"))
+    out["current"] = signed_battery_flow(out.get("current"), out.get("status"))
     return out
 
 

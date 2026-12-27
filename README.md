@@ -70,7 +70,7 @@ Semnul puterii este cel raportat de portal.
 
 - **Centrala** (Ai-Hub): putere (W), energie azi / luna aceasta / anul acesta / total (kWh), CO2 evitat, venit total, stare centrală, stare Ai-Hub, ultima actualizare.
 - **Fiecare invertor**: putere AC, putere reactivă/aparentă, factor de putere, energie azi/total, putere PV și energie PV azi/total, tensiuni și curenți MPPT 1–4, curenți string 1–8, tensiuni și curenți AC L1–L3, frecvență, tensiune bus, temperaturi, sarcină backup (EPS), stare, cod eroare, cod avertizare.
-- **Bateria** (dacă `batteryInfos` conține o baterie conectată): nivel de încărcare (%), stare de sănătate (%), tensiune, curent, putere (negativ = încărcare), temperatură, încărcare/descărcare azi, încărcare din rețea, stare.
+- **Bateria** (dacă `batteryInfos` conține o baterie conectată): nivel de încărcare (%), stare de sănătate (%), tensiune, curent, putere (pozitiv = descărcare, negativ = încărcare, convenția Standard a Energy Dashboard), temperatură, încărcare/descărcare azi, încărcare din rețea, stare.
 
 Senzorii de energie totală folosesc `total_increasing`, deci pot fi aleși în **Energy Dashboard**.
 Unii senzori de detaliu sunt dezactivați implicit și pot fi activați din pagina entității.
@@ -79,6 +79,10 @@ Valorile lipsă sau sentinele (`-32768`, `32767`, `65535`, `null`, `""`) devin `
 
 Notă: câmpurile bateriei nu sunt descrise în documentația oficială Business API; maparea a fost
 verificată comparând datele live cu valorile afișate în portalul Solplanet Pro Cloud.
+
+În **Energy Dashboard → Home battery storage**, alege *Battery charge today* / *Battery discharge today*
+pentru energie și *Battery power* pentru vederea live **Now**. Lasă **Type of power measurement** pe
+**Standard** (pozitiv = descărcare, negativ = încărcare).
 
 ---
 
@@ -141,7 +145,7 @@ The power sign is the one reported by the portal.
 
 - **Plant** (Ai-Hub): power (W), energy today / this month / this year / total (kWh), CO2 avoided, total income, plant status, Ai-Hub state, last update.
 - **Each inverter**: AC power, reactive/apparent power, power factor, energy today/total, PV power and PV energy today/total, MPPT 1–4 voltage/current, string 1–8 current, AC L1–L3 voltage/current, frequency, bus voltage, temperatures, backup (EPS) load, state, error code, warning code.
-- **Battery** (when `batteryInfos` contains a connected battery): state of charge (%), state of health (%), voltage, current, power (negative = charging), temperature, charge/discharge today, grid charge, status.
+- **Battery** (when `batteryInfos` contains a connected battery): state of charge (%), state of health (%), voltage, current, power (positive = discharging, negative = charging — Home Assistant Energy Dashboard Standard), temperature, charge/discharge today, grid charge, status.
 
 Total energy sensors use `total_increasing` so they can be selected in the **Energy Dashboard**.
 Some detail sensors are disabled by default and can be enabled from the entity page.
@@ -151,11 +155,32 @@ Missing or sentinel values (`-32768`, `32767`, `65535`, `null`, `""`) become `un
 Note: battery fields are not described in the official Business API documentation; the mapping was
 verified by comparing live data with the values shown in the Solplanet Pro Cloud portal.
 
+In **Energy Dashboard → Home battery storage**, pick *Battery charge today* / *Battery discharge today*
+for energy and *Battery power* for the live **Now** view. Leave **Type of power measurement** on
+**Standard** (positive = discharging, negative = charging).
+
+## Changelog
+
+### v1.1.1
+
+- Sign battery power and current from charge/discharge status so the Energy Dashboard **Now** view
+  can show live battery flow. Cloud `batArr` values are unsigned magnitudes; discharging is reported
+  as positive watts and charging as negative watts (HA Standard). Idle is `0`.
+
+### v1.1.0
+
+- Optional ProCloud portal smart meter (grid power, import/export) for the Energy Dashboard.
+
+### v1.0.0
+
+- Initial HACS-ready Solplanet Pro Cloud integration.
+
 ## Files
 
 ```
 hacs.json
 README.md
+tests/test_parser.py
 custom_components/solplanet_pro/
   __init__.py  api.py  config_flow.py  const.py  coordinator.py
   manifest.json  parser.py  procloud.py  sensor.py  strings.json
