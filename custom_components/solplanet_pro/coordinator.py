@@ -14,6 +14,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from .api import SolplanetApiError, SolplanetAuthError, SolplanetProApi
 from .const import DEFAULT_SCAN_INTERVAL, DOMAIN
 from .parser import build_dataset
+from .procloud import ProCloudError, ProCloudPortalClient
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -27,6 +28,7 @@ class SolplanetProCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         entry: ConfigEntry,
         api: SolplanetProApi,
         scan_interval: int = DEFAULT_SCAN_INTERVAL,
+        procloud: ProCloudPortalClient | None = None,
     ) -> None:
         super().__init__(
             hass,
@@ -37,6 +39,30 @@ class SolplanetProCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         )
         self.api = api
         self.entry = entry
+        self.procloud = procloud
+        self._procloud_warned = False
+
+    async def _async_update_meters(self) -> list[dict[str, Any]]:
+        """Fetch portal meters; never raise (Business API data must keep working)."""
+        previous = list((self.data or {}).get("meters") or [])
+        if self.procloud is None:
+            return []
+        try:
+            meters = await self.procloud.async_get_meters()
+        except ProCloudError as err:
+            if not self._procloud_warned:
+                _LOGGER.warning(
+                    "Could not read the smart meter from the ProCloud portal: %s", err
+                )
+                self._procloud_warned = True
+            else:
+                _LOGGER.debug("ProCloud portal meter update failed: %s", err)
+            return previous
+        except Exception:  # noqa: BLE001
+            _LOGGER.exception("Unexpected error reading the ProCloud portal meter")
+            return previous
+        self._procloud_warned = False
+        return meters if meters else previous
 
     async def _async_update_data(self) -> dict[str, Any]:
         try:
@@ -54,4 +80,6 @@ class SolplanetProCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             raise ConfigEntryAuthFailed(str(err)) from err
         except SolplanetApiError as err:
             raise UpdateFailed(str(err)) from err
-        return build_dataset(overview, devices, last_ts)
+        dataset = build_dataset(overview, devices, last_ts)
+        dataset["meters"] = await self._async_update_meters()
+        return dataset
