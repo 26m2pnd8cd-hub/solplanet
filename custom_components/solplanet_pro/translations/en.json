@@ -1,0 +1,293 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Solplanet Pro Cloud",
+        "description": "Enter the 4 values from your Solplanet Pro Cloud account: AppKey and AppSecret (Account > Safety settings > API authorization code), the user token received from Solplanet, and the plant API key (Power plant information > Basic information).",
+        "data": {
+          "app_key": "AppKey",
+          "app_secret": "AppSecret",
+          "token": "User token",
+          "plant_api_key": "Plant API key",
+          "plant_name": "Plant name",
+          "scan_interval": "Scan interval (seconds)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Re-authenticate Solplanet Pro Cloud",
+        "description": "Enter the Solplanet credentials again.",
+        "data": {
+          "app_key": "AppKey",
+          "app_secret": "AppSecret",
+          "token": "User token",
+          "plant_api_key": "Plant API key"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "This plant is already configured."
+    },
+    "error": {
+      "invalid_auth": "Authentication failed. Check AppKey, AppSecret, the user token and the plant API key.",
+      "cannot_connect": "Cannot connect to the Solplanet Pro Cloud API.",
+      "unknown": "Unexpected error."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Solplanet Pro Cloud options",
+        "data": {
+          "scan_interval": "Scan interval (seconds)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "battery_soc": {
+        "name": "Battery state of charge"
+      },
+      "battery_soh": {
+        "name": "Battery state of health"
+      },
+      "voltage": {
+        "name": "Battery voltage"
+      },
+      "current": {
+        "name": "Battery current"
+      },
+      "power": {
+        "name": "Power"
+      },
+      "temperature": {
+        "name": "Battery temperature"
+      },
+      "charge_today": {
+        "name": "Battery charge today"
+      },
+      "discharge_today": {
+        "name": "Battery discharge today"
+      },
+      "grid_charge_today": {
+        "name": "Battery grid charge today"
+      },
+      "grid_charge_total": {
+        "name": "Battery grid charge total"
+      },
+      "max_charge_current": {
+        "name": "Battery max charge current"
+      },
+      "max_discharge_current": {
+        "name": "Battery max discharge current"
+      },
+      "battery_rated_capacity": {
+        "name": "Battery rated capacity"
+      },
+      "battery_cycle_count": {
+        "name": "Battery cycle count"
+      },
+      "battery_status": {
+        "name": "Battery status"
+      },
+      "energy_today": {
+        "name": "Energy today"
+      },
+      "energy_month": {
+        "name": "Energy this month"
+      },
+      "energy_year": {
+        "name": "Energy this year"
+      },
+      "energy_total": {
+        "name": "Energy total"
+      },
+      "co2_avoided": {
+        "name": "CO2 avoided"
+      },
+      "income_total": {
+        "name": "Total income"
+      },
+      "status": {
+        "name": "Plant status"
+      },
+      "logger_state": {
+        "name": "Ai-Hub state"
+      },
+      "last_update": {
+        "name": "Last update"
+      },
+      "ac_power": {
+        "name": "AC power"
+      },
+      "reactive_power": {
+        "name": "Reactive power"
+      },
+      "apparent_power": {
+        "name": "Apparent power"
+      },
+      "power_factor": {
+        "name": "Power factor"
+      },
+      "grid_connection_hours": {
+        "name": "Grid connection hours"
+      },
+      "pv_power": {
+        "name": "PV power"
+      },
+      "pv_energy_today": {
+        "name": "PV energy today"
+      },
+      "pv_energy_total": {
+        "name": "PV energy total"
+      },
+      "frequency": {
+        "name": "Grid frequency"
+      },
+      "bus_voltage": {
+        "name": "Bus voltage"
+      },
+      "temperature_heatsink": {
+        "name": "Heat sink temperature"
+      },
+      "temperature_boost": {
+        "name": "Boost temperature"
+      },
+      "temperature_phase_u": {
+        "name": "Phase U temperature"
+      },
+      "temperature_phase_v": {
+        "name": "Phase V temperature"
+      },
+      "temperature_phase_w": {
+        "name": "Phase W temperature"
+      },
+      "load_voltage": {
+        "name": "Backup load voltage"
+      },
+      "load_current": {
+        "name": "Backup load current"
+      },
+      "load_power": {
+        "name": "Backup load power"
+      },
+      "load_energy_today": {
+        "name": "Backup load energy today"
+      },
+      "load_energy_total": {
+        "name": "Backup load energy total"
+      },
+      "state": {
+        "name": "Inverter state"
+      },
+      "error_code": {
+        "name": "Error code"
+      },
+      "warning_code": {
+        "name": "Warning code"
+      },
+      "last_communication": {
+        "name": "Last communication"
+      },
+      "timestamp": {
+        "name": "Data timestamp"
+      },
+      "mppt1_voltage": {
+        "name": "MPPT 1 voltage"
+      },
+      "mppt1_current": {
+        "name": "MPPT 1 current"
+      },
+      "mppt2_voltage": {
+        "name": "MPPT 2 voltage"
+      },
+      "mppt2_current": {
+        "name": "MPPT 2 current"
+      },
+      "mppt3_voltage": {
+        "name": "MPPT 3 voltage"
+      },
+      "mppt3_current": {
+        "name": "MPPT 3 current"
+      },
+      "mppt4_voltage": {
+        "name": "MPPT 4 voltage"
+      },
+      "mppt4_current": {
+        "name": "MPPT 4 current"
+      },
+      "string1_current": {
+        "name": "String 1 current"
+      },
+      "string2_current": {
+        "name": "String 2 current"
+      },
+      "string3_current": {
+        "name": "String 3 current"
+      },
+      "string4_current": {
+        "name": "String 4 current"
+      },
+      "string5_current": {
+        "name": "String 5 current"
+      },
+      "string6_current": {
+        "name": "String 6 current"
+      },
+      "string7_current": {
+        "name": "String 7 current"
+      },
+      "string8_current": {
+        "name": "String 8 current"
+      },
+      "ac_voltage_l1": {
+        "name": "AC voltage L1"
+      },
+      "ac_current_l1": {
+        "name": "AC current L1"
+      },
+      "ac_voltage_l2": {
+        "name": "AC voltage L2"
+      },
+      "ac_current_l2": {
+        "name": "AC current L2"
+      },
+      "ac_voltage_l3": {
+        "name": "AC voltage L3"
+      },
+      "ac_current_l3": {
+        "name": "AC current L3"
+      },
+      "battery_voltage": {
+        "name": "Battery voltage"
+      },
+      "battery_current": {
+        "name": "Battery current"
+      },
+      "battery_power": {
+        "name": "Battery power"
+      },
+      "battery_temperature": {
+        "name": "Battery temperature"
+      },
+      "battery_charge_today": {
+        "name": "Battery charge today"
+      },
+      "battery_discharge_today": {
+        "name": "Battery discharge today"
+      },
+      "battery_grid_charge_today": {
+        "name": "Battery grid charge today"
+      },
+      "battery_grid_charge_total": {
+        "name": "Battery grid charge total"
+      },
+      "battery_max_charge_current": {
+        "name": "Battery max charge current"
+      },
+      "battery_max_discharge_current": {
+        "name": "Battery max discharge current"
+      }
+    }
+  }
+}
